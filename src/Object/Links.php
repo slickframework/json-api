@@ -70,14 +70,14 @@ final class Links implements IteratorAggregate, JsonSerializable
      */
     public function add(string|LinkObject $relOrName, string|LinkObject|null $href = null): Links
     {
-        if (is_a($relOrName, LinkObject::class)) {
+        if ($relOrName instanceof LinkObject) {
             $this->links->set($relOrName->rel(), $this->verifyLink($relOrName));
 
             return $this;
         }
 
 
-        $link = is_a($href, LinkObject::class)
+        $link = $href instanceof LinkObject
             ? $this->verifyLink($href)
             : $this->createLinkObject($relOrName, $href);
 

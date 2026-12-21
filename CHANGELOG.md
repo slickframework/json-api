@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [v1.5.2] - 2026-12-21
+### Fixed
+- Republishes the `doctrine/collections` constraint `^2.2 || ^3.0`. The v1.5.1
+  release was indexed with the invalid `2.5.x-dev` requirement, so it could not
+  be installed.
+- Replaces `is_a()` with `instanceof` in `Links::add()` to fix a PHP 8.6
+  deprecation raised when a string is given.
+
+### Changed
+- CI now tests PHP 8.3, 8.4 and 8.5, plus PHP 8.6 as experimental, and uses
+  `actions/checkout@v7` and `actions/cache@v6`.
+- Adds `prefer-stable: true` to `composer.json` so stable releases are preferred
+  over development branches.
+- Updates all dependencies to their latest stable compatible versions.
+
 ## [v1.5.1] - 2026-09-25
 ### Changed
 - Adds DI container to schema discover.
@@ -214,7 +229,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - JsonApi Object
 - Meta's information object
 
-[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.2...HEAD
+[v1.5.2]: https://github.com/slickframework/json-api/compare/v1.5.1...v1.5.2
 [v1.5.1]: https://github.com/slickframework/json-api/compare/v1.5.0...v1.5.1
 [v1.5.0]: https://github.com/slickframework/json-api/compare/v1.4.2...v1.5.0
 [v1.4.2]: https://github.com/slickframework/json-api/compare/v1.4.0...v1.4.2

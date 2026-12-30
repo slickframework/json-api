@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [v1.5.3] - 2026-12-30
 ### Fixed
 - `ResourceCompoundDocument` no longer raises a PHP warning when a resource of a collection has no
   relationships, or when a to-one relationship has no resource.
@@ -238,7 +240,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - JsonApi Object
 - Meta's information object
 
-[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.3...HEAD
+[v1.5.3]: https://github.com/slickframework/json-api/compare/v1.5.2...v1.5.3
 [v1.5.2]: https://github.com/slickframework/json-api/compare/v1.5.1...v1.5.2
 [v1.5.1]: https://github.com/slickframework/json-api/compare/v1.5.0...v1.5.1
 [v1.5.0]: https://github.com/slickframework/json-api/compare/v1.4.2...v1.5.0

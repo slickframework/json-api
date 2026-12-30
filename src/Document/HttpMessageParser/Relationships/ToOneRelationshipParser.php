@@ -14,6 +14,7 @@ use Slick\JSONAPI\Document\HttpMessageParser\LinksMemberParser;
 use Slick\JSONAPI\Document\HttpMessageParser\MetaMemberParser;
 use Slick\JSONAPI\Document\HttpMessageParser\ResourceObjectParser;
 use Slick\JSONAPI\Object\Relationships\ToOneRelationship;
+use Slick\JSONAPI\Object\ResourceObject;
 
 /**
  * ToOneRelationshipParser
@@ -45,14 +46,28 @@ final class ToOneRelationshipParser
 
     public function parse()
     {
-        $resourceData = DocumentParser::getMandatoryProperty($this->relationshipData, 'data', $this->prefix);
-        $relationship = new ToOneRelationship(
-            (new ResourceObjectParser($resourceData))->parse()
-        );
+        $relationship = new ToOneRelationship($this->parseResource());
 
         $relationship = LinksMemberParser::parse($this->relationshipData, $relationship);
         $relationship = MetaMemberParser::parse($this->relationshipData, $relationship);
 
         return $relationship;
+    }
+
+    /**
+     * Parses the related resource, or null when the relationship says that there is none
+     *
+     * @return ResourceObject|null
+     */
+    private function parseResource(): ?ResourceObject
+    {
+        if (property_exists($this->relationshipData, 'data') && $this->relationshipData->data === null) {
+            return null;
+        }
+
+        $data = DocumentParser::getMandatoryProperty($this->relationshipData, 'data', $this->prefix);
+        return (new ResourceObjectParser(
+            DocumentParser::getRelatedResource($data, "{$this->prefix}/data")
+        ))->parse();
     }
 }

@@ -57,4 +57,27 @@ abstract class DocumentParser
             $property
         );
     }
+
+    /**
+     * Checks that a related resource can be parsed: an object with a type
+     *
+     * @param mixed $data
+     * @param string $pointer
+     *
+     * @return object
+     *
+     * @throws InvalidResourceProperty when it isn't an object with a type
+     */
+    public static function getRelatedResource(mixed $data, string $pointer): object
+    {
+        if (is_object($data) && is_string(self::getProperty($data, 'type'))) {
+            return $data;
+        }
+
+        throw InvalidResourceProperty::error(
+            "Invalid related resource",
+            "A related resource must be an object with a type.",
+            $pointer
+        );
+    }
 }

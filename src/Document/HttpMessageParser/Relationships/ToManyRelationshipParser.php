@@ -49,12 +49,15 @@ final class ToManyRelationshipParser
     {
         $data = DocumentParser::getMandatoryProperty($this->relationshipData, 'data', $this->prefix);
         $resources = [];
-        foreach ($data as $datum) {
-            $resources[] = (new ResourceObjectParser($datum))->parse();
+        foreach ($data as $key => $datum) {
+            $resources[] = (new ResourceObjectParser(
+                DocumentParser::getRelatedResource($datum, "{$this->prefix}/data/{$key}")
+            ))->parse();
         }
-        $relationship = new ToManyRelationship(
-            new ResourceCollection($resources[0]->type(), $resources)
-        );
+
+        // An empty list says nothing about its type, so it has the name of the relationship.
+        $type = $resources ? $resources[0]->type() : basename($this->prefix);
+        $relationship = new ToManyRelationship(new ResourceCollection($type, $resources));
 
         $relationship = LinksMemberParser::parse($this->relationshipData, $relationship);
         $relationship = MetaMemberParser::parse($this->relationshipData, $relationship);

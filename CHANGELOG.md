@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [v1.5.3] - 2026-12-30
+### Fixed
+- `ResourceCompoundDocument` no longer raises a PHP warning when a resource of a collection has no
+  relationships, or when a to-one relationship has no resource.
+- A relationship with `"data": null` is parsed as a `ToOneRelationship` without a resource, as the
+  specification defines it. It was refused as a missing member. `RelationshipIdentifier` handles it as a
+  relationship that is not present.
+- An empty list of related resources is parsed as an empty `ToManyRelationship`.
+- A malformed relationship is refused with `InvalidResourceProperty` and a pointer to it, instead of raising
+  PHP warnings and a `TypeError`.
+
 ## [v1.5.2] - 2026-12-21
 ### Fixed
 - Republishes the `doctrine/collections` constraint `^2.2 || ^3.0`. The v1.5.1
@@ -229,7 +240,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - JsonApi Object
 - Meta's information object
 
-[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/slickframework/json-api/compare/v1.5.3...HEAD
+[v1.5.3]: https://github.com/slickframework/json-api/compare/v1.5.2...v1.5.3
 [v1.5.2]: https://github.com/slickframework/json-api/compare/v1.5.1...v1.5.2
 [v1.5.1]: https://github.com/slickframework/json-api/compare/v1.5.0...v1.5.1
 [v1.5.0]: https://github.com/slickframework/json-api/compare/v1.4.2...v1.5.0

@@ -88,16 +88,7 @@ final class ResourceCompoundDocument extends ResourceDocument
         $data = [];
         /** @var ResourceObject $resource */
         foreach ($this->data as $resource) {
-            foreach ($resource->relationships() as $relationship) {
-                if ($relationship instanceof ToOneRelationship) {
-                    $this->retrieveResource($data, $relationship->data());
-                    continue;
-                }
-
-                foreach ($relationship->data() as $rel) {
-                    $this->retrieveResource($data, $rel);
-                }
-            }
+            $this->retrieveRelated($data, $resource);
         }
 
         return array_values($data);
@@ -111,17 +102,27 @@ final class ResourceCompoundDocument extends ResourceDocument
     private function extractIncludedResources(): array
     {
         $data = [];
-        foreach ($this->data->relationships() as $relationship) {
+        $this->retrieveRelated($data, $this->data);
+        return array_values($data);
+    }
+
+    /**
+     * Includes in provided data array everything that a resource is related to, if anything
+     *
+     * @param array $data
+     * @param ResourceObject $resource
+     */
+    private function retrieveRelated(array &$data, ResourceObject $resource): void
+    {
+        foreach ($resource->relationships() ?? [] as $relationship) {
+            $related = $relationship->data();
             if ($relationship instanceof ToOneRelationship) {
-                $this->retrieveResource($data, $relationship->data());
-                continue;
+                $related = $related ? [$related] : [];
             }
 
-            foreach ($relationship->data() as $rel) {
+            foreach ($related as $rel) {
                 $this->retrieveResource($data, $rel);
             }
         }
-
-        return array_values($data);
     }
 }

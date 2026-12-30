@@ -11,6 +11,8 @@ namespace Slick\JSONAPI\Document\HttpMessageParser;
 
 use Slick\JSONAPI\Document\HttpMessageParser\Relationships\ToManyRelationshipParser;
 use Slick\JSONAPI\Document\HttpMessageParser\Relationships\ToOneRelationshipParser;
+use Slick\JSONAPI\Exception\InvalidResourceProperty;
+use Slick\JSONAPI\Object\Relationship;
 use Slick\JSONAPI\Object\Relationships;
 
 /**
@@ -38,20 +40,42 @@ final class RelationshipsParser
     /**
      * Parses data relationships
      *
+     * A "data" member with null is a to-one relationship without a resource.
+     *
      * @return Relationships
+     *
+     * @throws InvalidResourceProperty when a relationship isn't an object, or its data isn't null,
+     *  a resource or a list of resources
      */
     public function parse(): Relationships
     {
         $relationships = new Relationships();
         foreach ($this->relationshipsData as $name => $relationshipDatum) {
             $prefix = "/data/relationships/{$name}";
-            $relationships->add(
-                $name,
-                is_object($relationshipDatum->data)
-                    ? (new ToOneRelationshipParser($relationshipDatum, $prefix))->parse()
-                    : (new ToManyRelationshipParser($relationshipDatum, $prefix))->parse()
-            );
+            if (!is_object($relationshipDatum)) {
+                throw InvalidResourceProperty::error(
+                    "Invalid relationship",
+                    "The relationship '{$name}' must be an object.",
+                    $prefix
+                );
+            }
+
+            $relationships->add($name, $this->parseRelationship($relationshipDatum, $prefix));
         }
         return $relationships;
+    }
+
+    /**
+     * Parses a relationship as to-many when its data is a list, and as to-one otherwise
+     *
+     * @param object $relationshipDatum
+     * @param string $prefix
+     * @return Relationship
+     */
+    private function parseRelationship(object $relationshipDatum, string $prefix): Relationship
+    {
+        return is_array(DocumentParser::getProperty($relationshipDatum, 'data'))
+            ? (new ToManyRelationshipParser($relationshipDatum, $prefix))->parse()
+            : (new ToOneRelationshipParser($relationshipDatum, $prefix))->parse();
     }
 }

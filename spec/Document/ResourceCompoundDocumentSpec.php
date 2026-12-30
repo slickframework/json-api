@@ -11,6 +11,8 @@ namespace spec\Slick\JSONAPI\Document;
 
 use Slick\JSONAPI\Document\ResourceCompoundDocument;
 use PhpSpec\ObjectBehavior;
+use Slick\JSONAPI\Object\ResourceIdentifier;
+use Slick\JSONAPI\Object\ResourceCollection;
 use Slick\JSONAPI\Document\ResourceDocument;
 use Slick\JSONAPI\Object\Links;
 use Slick\JSONAPI\Object\Meta;
@@ -69,5 +71,35 @@ class ResourceCompoundDocumentSpec extends ObjectBehavior
                 $related
             ]
         ]);
+    }
+
+    function it_includes_nothing_for_resources_without_relations()
+    {
+        $project = new ResourceObject(new ResourceIdentifier('projects', '1'), ['name' => 'Kitchen']);
+        $this->beConstructedWith(new ResourceCollection('actions', [
+            new ResourceObject(new ResourceIdentifier('actions', '1'), ['text' => 'without']),
+            (new ResourceObject(new ResourceIdentifier('actions', '2'), ['text' => 'with']))->withRelationships(
+                new Relationships(['project' => new Relationships\ToOneRelationship($project)])
+            ),
+            (new ResourceObject(new ResourceIdentifier('actions', '3'), ['text' => 'null']))->withRelationships(
+                new Relationships(['project' => new Relationships\ToOneRelationship()])
+            ),
+            (new ResourceObject(new ResourceIdentifier('actions', '4'), ['text' => 'the same']))->withRelationships(
+                new Relationships(['project' => new Relationships\ToOneRelationship($project)])
+            ),
+        ]));
+
+        $this->included()->shouldBe([$project]);
+    }
+
+    function it_includes_nothing_for_a_relation_without_a_resource()
+    {
+        $this->beConstructedWith(
+            (new ResourceObject(new ResourceIdentifier('actions', '1')))->withRelationships(
+                new Relationships(['project' => new Relationships\ToOneRelationship()])
+            )
+        );
+
+        $this->included()->shouldBe([]);
     }
 }

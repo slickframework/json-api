@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- `ResourceCompoundDocument` no longer raises a PHP warning when a resource of a collection has no
+  relationships, or when a to-one relationship has no resource.
+- A relationship with `"data": null` is parsed as a `ToOneRelationship` without a resource, as the
+  specification defines it. It was refused as a missing member. `RelationshipIdentifier` handles it as a
+  relationship that is not present.
+- An empty list of related resources is parsed as an empty `ToManyRelationship`.
+- A malformed relationship is refused with `InvalidResourceProperty` and a pointer to it, instead of raising
+  PHP warnings and a `TypeError`.
 
 ## [v1.5.2] - 2026-12-21
 ### Fixed

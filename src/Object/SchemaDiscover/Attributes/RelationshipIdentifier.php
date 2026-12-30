@@ -84,8 +84,8 @@ class RelationshipIdentifier implements DecodableAttribute
      */
     public function assignValue(object $decodedObject, ResourceObject $resourceObject): void
     {
-        $relationship = $resourceObject->relationships() ? $resourceObject->relationships()->get($this->name) : null;
-        if (!$relationship) {
+        $relationship = $resourceObject->relationships()?->get($this->name);
+        if (!$relationship?->data()) {
             return;
         }
         $rawValue = $relationship->data()->identifier();
@@ -150,7 +150,7 @@ class RelationshipIdentifier implements DecodableAttribute
     }
 
     /**
-     * Check if the relationship identified by provided name exists.
+     * Check if the relationship identified by provided name exists and has a related resource.
      *
      * @param ResourceObject $resourceObject
      * @param string $name
@@ -162,7 +162,8 @@ class RelationshipIdentifier implements DecodableAttribute
         string $name,
         SchemaDecodeValidator $validator
     ): ?JSONAPIRelationship {
-        $relationShip = $resourceObject->relationships() ? $resourceObject->relationships()->get($name) : null;
+        $relationShip = $resourceObject->relationships()?->get($name);
+        $relationShip = $relationShip?->data() ? $relationShip : null;
         if (!$relationShip && $this->required) {
             $validator->add(
                 title: "Missing '$name' relationship",
